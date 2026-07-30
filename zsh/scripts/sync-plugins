@@ -1,0 +1,54 @@
+#!/usr/bin/env zsh
+
+# set -euo pipefail
+
+PLUGIN_DIR="$HOME/.config/zsh/plugins"
+
+typeset -a PLUGINS=(
+    "https://github.com/zsh-users/zsh-autosuggestions.git"
+    "https://github.com/zsh-users/zsh-syntax-highlighting.git"
+    "https://github.com/zsh-users/zsh-completions.git"
+)
+
+sync_plugin() {
+    local repo_url=$1
+
+    local name=${repo_url:t} # Get the tail name in the path (ex. zsh-completions.git)
+    name=${name%.git} # Remove the .git (ex. zsh-completions)
+
+    local target_dir="$PLUGIN_DIR/$name"
+
+    if [[ ! -d "$target_dir/.git" ]]; then
+        print -P "%F{green}Cloning $name...%f"
+        git clone "$repo_url" "$target_dir"
+        return
+    fi
+
+    (
+        cd "$target_dir"
+
+        git fetch origin --quiet --prune
+
+        local branch=$(git branch --show-current)
+        local local_commit=$(git rev-parse HEAD)
+        local remote_commit=$(git rev-parse "origin/$branch")
+        local base_commit=$(git merge-base HEAD "origin/$branch")
+
+        if [[ "$local_commit" == "$remote_commit" ]]; then
+            print -P "%F{blue}$name is up to date.%f"
+        elif [[ "$local_commit" == "$base_commit" ]]; then
+            print -P "%F{yellow}Updating $name...%f"
+            git merge --ff-only "origin/$branch"
+        elif [[ "$remote_commit" == "$base_commit" ]]; then
+            print -P "%F{magenta}$name has local commits, skipping.%f"
+        else
+            print -P "%F{red}$name has diverged, skipping.%f"
+        fi
+    )
+}
+
+mkdir -p "$PLUGIN_DIR"
+
+for repo in "${PLUGINS[@]}"; do
+    sync_plugin "$repo"
+done
