@@ -36,7 +36,7 @@ setopt HIST_SAVE_NO_DUPS
 #           Environment                 #
 #########################################
 
-export PATH=~/bin:$PATH
+export PATH=~/bin:$PATH:~/.config/zsh/scripts
 
 # History search
 HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
