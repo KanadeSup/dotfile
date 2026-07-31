@@ -1,5 +1,6 @@
 include "keybinding.kdl"
 include "input.kdl"
+include "workspace.kdl"
 
 // This config is in the KDL format: https://kdl.dev
 // "/-" comments out the following node.
